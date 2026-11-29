@@ -6,14 +6,16 @@ O objetivo é contar quantas vezes um padrão aparece dentro de um texto, **incl
 
 ## Integrantes
 
-- Nycolas — análise inicial, organização do projeto e versões iniciais.
-- Alex
-- João
-- Arthur
+- **Nycolas** — implementação inicial (`v0` e `v1`), análise de complexidade e organização do projeto.
+- **Alex** — refatorações previstas: `v2` e `v3`.
+- **João** — refatorações previstas: `v4` e `v5`.
+- **Arthur** — refatoração prevista com KMP (`v6`).
+
+> A divisão acima representa o planejamento atual do grupo e pode ser ajustada em conjunto.
 
 ## Estado atual do projeto
 
-O código atual está implementado em C e contém duas versões do algoritmo:
+O código está sendo desenvolvido em C e, até o momento, contém duas versões:
 
 | Versão | Descrição | Complexidade assintótica |
 |---|---|---|
@@ -25,9 +27,15 @@ Em que:
 - `n` é o tamanho do texto;
 - `m` é o tamanho do padrão.
 
-A v1 mantém a contagem de ocorrências sobrepostas. Para padrão vazio, também preserva o comportamento da implementação original.
+A `v1` mantém a contagem de ocorrências sobrepostas. Para padrão vazio, também preserva o comportamento da implementação original.
 
-> **Observação:** as versões `v2` a `v6`, os testes aleatórios em maior escala, a instrumentação de operações primitivas e os experimentos de tempo ainda serão adicionados ao projeto.
+## Documentação
+
+A análise inicial das versões `v0` e `v1` está disponível no documento:
+
+- [Análise de complexidade — versões v0 e v1](analise_complexidade_v0_v1_nycolas.docx)
+
+O documento reúne a descrição das versões, a contagem de operações primitivas e a análise de complexidade desenvolvida para esta etapa do projeto.
 
 ## Estrutura atual
 
@@ -35,6 +43,7 @@ A v1 mantém a contagem de ocorrências sobrepostas. Para padrão vazio, também
 busca-padrao-texto/
 ├── .gitignore
 ├── README.md
+├── analise_complexidade_v0_v1_nycolas.docx
 └── busca_padrao_nycolas.c
 ```
 
@@ -91,18 +100,18 @@ Os dois primeiros casos verificam ocorrências sobrepostas. Os demais cobrem aus
 
 A saída indica `OK` quando as duas versões retornam o mesmo resultado e `DIVERGENTE` quando os resultados são diferentes.
 
-**Importante:** esses são testes iniciais de exemplos. Eles não substituem a etapa de testes automatizados com pelo menos 1.000 entradas aleatórias e casos de borda exigida no projeto.
+**Importante:** esses são testes iniciais de exemplos. Eles não substituem os testes automatizados com pelo menos 1.000 entradas aleatórias e casos de borda exigidos no projeto.
 
 ## Próximas etapas
 
-- [ ] Documentar a análise de complexidade da versão `v0`.
-- [ ] Documentar a análise de complexidade da versão `v1`.
+- [x] Implementar as versões iniciais `v0` e `v1`.
+- [x] Documentar a análise de complexidade das versões `v0` e `v1`.
 - [ ] Implementar e analisar as versões `v2` a `v6`.
-- [ ] Criar testes automatizados de equivalência entre todas as versões.
-- [ ] Adicionar contador de operações primitivas.
+- [ ] Criar testes automatizados de equivalência entre todas as versões, incluindo pelo menos 1.000 entradas aleatórias e casos de borda.
+- [ ] Adicionar contador de operações primitivas e conferir os resultados com as funções de contagem.
 - [ ] Medir o tempo de execução com pelo menos oito tamanhos de entrada e cinco repetições por tamanho, utilizando a mediana.
 - [ ] Gerar os gráficos de desempenho e a comparação entre tempo e função de contagem.
-- [ ] Finalizar o relatório e a apresentação.
+- [ ] Finalizar o relatório em PDF e a apresentação.
 
 ## Repositório
 
