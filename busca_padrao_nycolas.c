@@ -2,17 +2,18 @@
 #include <stdio.h>
 #include <string.h>
 
-/* VERSAO 0: codigo original fornecido pelo professor.
-   A logica foi mantida; apenas o nome da funcao foi alterado
-   para permitir comparar as versoes no mesmo programa. */
-int ocorrencias_v0(char t[], int n, char p[], int m) {
+/*
+ * VERSAO 0 - Codigo original do professor.
+ * Mantem a logica original, incluindo a verificacao de limite.
+ */
+int ocorrencias_v0(char t[], int n, char p[], int m, long long *ops) {
     int total = 0;
 
     for (int i = 0; i < n; i++) {
         int iguais = 0;
 
         for (int j = 0; j < m; j++) {
-            if (i + j < n && t[i + j] == p[j]) {
+            if (i + j < n && (++(*ops), t[i + j] == p[j])) {
                 iguais++;
             }
         }
@@ -25,9 +26,11 @@ int ocorrencias_v0(char t[], int n, char p[], int m) {
     return total;
 }
 
-/* VERSAO 1: percorre somente posicoes onde o padrao cabe inteiro.
-   Assim, o teste i + j < n deixa de ser necessario. */
-int ocorrencias_v1(char t[], int n, char p[], int m) {
+/*
+ * VERSAO 1 - Percorre somente posicoes onde o padrao cabe inteiro.
+ * Remove a verificacao de limite de dentro do laco interno.
+ */
+int ocorrencias_v1(char t[], int n, char p[], int m, long long *ops) {
     int total = 0;
 
     if (m == 0) {
@@ -38,6 +41,8 @@ int ocorrencias_v1(char t[], int n, char p[], int m) {
         int iguais = 0;
 
         for (int j = 0; j < m; j++) {
+            (*ops)++;
+
             if (t[i + j] == p[j]) {
                 iguais++;
             }
@@ -51,9 +56,11 @@ int ocorrencias_v1(char t[], int n, char p[], int m) {
     return total;
 }
 
-/* VERSAO 2: interrompe a comparacao assim que encontra
-   um caractere diferente entre texto e padrao. */
-int ocorrencias_v2(char t[], int n, char p[], int m) {
+/*
+ * VERSAO 2 - Interrompe a comparacao ao encontrar
+ * o primeiro caractere diferente.
+ */
+int ocorrencias_v2(char t[], int n, char p[], int m, long long *ops) {
     int total = 0;
 
     if (m == 0) {
@@ -64,6 +71,8 @@ int ocorrencias_v2(char t[], int n, char p[], int m) {
         int j;
 
         for (j = 0; j < m; j++) {
+            (*ops)++;
+
             if (t[i + j] != p[j]) {
                 break;
             }
@@ -77,10 +86,11 @@ int ocorrencias_v2(char t[], int n, char p[], int m) {
     return total;
 }
 
-/* VERSAO 3: compara o padrao da direita para a esquerda.
-   Interrompe a comparacao ao encontrar o primeiro caractere
-   diferente, começando pelo final do padrao. */
-int ocorrencias_v3(char t[], int n, char p[], int m) {
+/*
+ * VERSAO 3 - Compara o padrao da direita para a esquerda.
+ * Interrompe a comparacao ao encontrar uma diferenca.
+ */
+int ocorrencias_v3(char t[], int n, char p[], int m, long long *ops) {
     int total = 0;
 
     if (m == 0) {
@@ -90,7 +100,13 @@ int ocorrencias_v3(char t[], int n, char p[], int m) {
     for (int i = 0; i <= n - m; i++) {
         int j = m - 1;
 
-        while (j >= 0 && t[i + j] == p[j]) {
+        while (j >= 0) {
+            (*ops)++;
+
+            if (t[i + j] != p[j]) {
+                break;
+            }
+
             j--;
         }
 
@@ -102,28 +118,40 @@ int ocorrencias_v3(char t[], int n, char p[], int m) {
     return total;
 }
 
-/* TESTES: compara os resultados de todas as versoes. */
+/*
+ * TESTES - Compara os resultados e a quantidade
+ * de comparacoes realizadas por cada versao.
+ */
 void testar(char texto[], char padrao[]) {
     int n = (int)strlen(texto);
     int m = (int)strlen(padrao);
 
-    int resultado_v0 = ocorrencias_v0(texto, n, padrao, m);
-    int resultado_v1 = ocorrencias_v1(texto, n, padrao, m);
-    int resultado_v2 = ocorrencias_v2(texto, n, padrao, m);
-    int resultado_v3 = ocorrencias_v3(texto, n, padrao, m);
+    long long ops_v0 = 0;
+    long long ops_v1 = 0;
+    long long ops_v2 = 0;
+    long long ops_v3 = 0;
 
-    printf("Texto: %-10s | Padrao: %-6s | v0: %d | v1: %d | v2: %d | v3: %d | %s\n",
-           texto, padrao,
-           resultado_v0, resultado_v1,
-           resultado_v2, resultado_v3,
-           (resultado_v0 == resultado_v1 &&
-            resultado_v1 == resultado_v2 &&
-            resultado_v2 == resultado_v3)
-                ? "OK" : "DIVERGENTE");
+    int r0 = ocorrencias_v0(texto, n, padrao, m, &ops_v0);
+    int r1 = ocorrencias_v1(texto, n, padrao, m, &ops_v1);
+    int r2 = ocorrencias_v2(texto, n, padrao, m, &ops_v2);
+    int r3 = ocorrencias_v3(texto, n, padrao, m, &ops_v3);
+
+    printf("\nTexto: %s | Padrao: %s\n", texto, padrao);
+    printf("Versao | Ocorrencias | Comparacoes\n");
+    printf("v0     | %11d | %lld\n", r0, ops_v0);
+    printf("v1     | %11d | %lld\n", r1, ops_v1);
+    printf("v2     | %11d | %lld\n", r2, ops_v2);
+    printf("v3     | %11d | %lld\n", r3, ops_v3);
+
+    if (r0 == r1 && r1 == r2 && r2 == r3) {
+        printf("Equivalencia: OK\n");
+    } else {
+        printf("Equivalencia: ERRO\n");
+    }
 }
 
 int main(void) {
-    /* Inclui ocorrencias sobrepostas e casos de borda. */
+    /* Casos de teste, incluindo ocorrencias sobrepostas. */
     testar("ABABABA", "ABA");
     testar("AAAAAA", "AAA");
     testar("AAAAA", "AAAAB");
