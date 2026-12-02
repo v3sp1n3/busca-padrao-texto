@@ -1,118 +1,125 @@
 # Busca de Padrão em Texto
 
-Projeto prático da disciplina **Complexidade de Algoritmos**, com foco na análise, refatoração, validação e comparação de algoritmos clássicos.
+Projeto prático desenvolvido para a disciplina **Complexidade de Algoritmos**, com foco na implementação, análise e comparação de diferentes algoritmos de busca de padrões em texto, utilizando a linguagem C.
 
-O objetivo é contar quantas vezes um padrão aparece dentro de um texto, **incluindo ocorrências sobrepostas**.
+O objetivo é identificar quantas vezes um determinado padrão aparece dentro de um texto, considerando também as ocorrências sobrepostas.
 
 ## Integrantes
 
-- **Nycolas** — implementação inicial (`v0` e `v1`), análise de complexidade e organização do projeto.
-- **Alex** — refatorações previstas: `v2` e `v3`.
-- **João** — refatorações previstas: `v4` e `v5`.
-- **Arthur** — refatoração prevista com KMP (`v6`).
+- **Nycolas:** implementação inicial (v0 e v1), análise de complexidade e integração.
+- **Alex:** desenvolvimento das versões v2 e v3.
+- **João:** desenvolvimento das versões v4 e v5.
+- **Arthur:** desenvolvimento da versão v6 (KMP).
 
-> A divisão acima representa o planejamento atual do grupo e pode ser ajustada em conjunto.
+## Versões implementadas
 
-## Estado atual do projeto
+O projeto possui sete versões integradas, que utilizam diferentes estratégias para localizar padrões em textos.
 
-O código está sendo desenvolvido em C e, até o momento, contém duas versões:
-
-| Versão | Descrição | Complexidade assintótica |
+| Versão | Algoritmo / Estratégia | Descrição |
 |---|---|---|
-| `v0` | Implementação original fornecida pelo professor. Percorre todas as posições do texto e verifica os caracteres do padrão. | `Θ(n · m)` |
-| `v1` | Limita a busca às posições em que o padrão cabe completamente no texto, removendo a verificação de limite de cada caractere. | `Θ((n - m + 1) · m)`, para `1 ≤ m ≤ n` |
+| v0 | Busca ingênua | Verifica o padrão em todas as posições possíveis do texto. |
+| v1 | Busca ingênua otimizada | Limita a busca às posições em que o padrão cabe completamente no texto. |
+| v2 | Parada antecipada | Interrompe a comparação de uma posição assim que encontra uma divergência. |
+| v3 | Comparação da direita para a esquerda | Realiza as comparações começando pelo último caractere do padrão. |
+| v4 | Boyer-Moore-Horspool | Utiliza uma tabela de deslocamentos para avançar mais posições durante a busca. |
+| v5 | Quick Search (Sunday) | Utiliza o caractere seguinte à janela atual para determinar o deslocamento. |
+| v6 | Knuth-Morris-Pratt (KMP) | Utiliza uma tabela de prefixos para evitar comparações desnecessárias. |
 
-Em que:
-
-- `n` é o tamanho do texto;
-- `m` é o tamanho do padrão.
-
-A `v1` mantém a contagem de ocorrências sobrepostas. Para padrão vazio, também preserva o comportamento da implementação original.
-
-## Documentação
-
-A análise inicial das versões `v0` e `v1` está disponível no documento:
-
-- [Análise de complexidade — versões v0 e v1](analise_complexidade_v0_v1_nycolas.docx)
-
-O documento reúne a descrição das versões, a contagem de operações primitivas e a análise de complexidade desenvolvida para esta etapa do projeto.
-
-## Estrutura atual
-
-```text
-busca-padrao-texto/
-├── .gitignore
-├── README.md
-├── analise_complexidade_v0_v1_nycolas.docx
-└── busca_padrao_nycolas.c
-```
+Todas as versões são comparadas considerando a quantidade de ocorrências encontradas, as comparações contabilizadas e o tempo de execução.
 
 ## Requisitos
 
-- Windows, Linux ou macOS;
-- compilador GCC com suporte a C11.
+- Windows, Linux ou macOS.
+- Compilador GCC com suporte ao padrão C11.
 
-No Windows, uma opção para instalar o GCC é utilizar o [MSYS2](https://www.msys2.org/) com o pacote `mingw-w64-ucrt-x86_64-gcc`.
+No Windows, uma opção para instalar o GCC é utilizar o [MSYS2](https://www.msys2.org/).
 
-## Como compilar e executar
+## Compilação e execução
 
 ### Windows (PowerShell)
 
-No terminal, entre na pasta do projeto e compile:
+Compile a implementação integrada:
 
 ```powershell
-gcc -std=c11 -Wall -Wextra -pedantic busca_padrao_nycolas.c -o busca.exe
+gcc -std=c11 -Wall -Wextra -pedantic busca_padrao_nycolas_integrado_v0_v6.c -o integracao.exe
 ```
 
-Execute o programa:
+Execute:
 
 ```powershell
-.\busca.exe
+.\integracao.exe
 ```
 
-### Linux ou macOS
+### Linux
 
 Compile:
 
 ```bash
-gcc -std=c11 -Wall -Wextra -pedantic busca_padrao_nycolas.c -o busca
+gcc -std=c11 -Wall -Wextra -pedantic busca_padrao_nycolas_integrado_v0_v6.c -o integracao
 ```
 
 Execute:
 
 ```bash
-./busca
+./integracao
 ```
 
-## Testes disponíveis atualmente
+## Testes de equivalência
 
-O programa compara os resultados das versões `v0` e `v1` nos seguintes casos:
+A implementação integrada realiza testes para verificar se todas as sete versões encontram a mesma quantidade de ocorrências.
 
-| Texto | Padrão | Resultado esperado |
-|---|---|---:|
-| `ABABABA` | `ABA` | 3 |
-| `AAAAAA` | `AAA` | 4 |
-| `AAAAA` | `AAAAB` | 0 |
-| `ABC` | `ABCD` | 0 |
-| `ABC` | padrão vazio | 3 |
+São considerados casos como:
 
-Os dois primeiros casos verificam ocorrências sobrepostas. Os demais cobrem ausência de ocorrência, padrão maior que o texto e padrão vazio.
+- Ocorrências sobrepostas.
+- Padrões inexistentes no texto.
+- Padrões maiores que o texto.
+- Padrões vazios.
+- Texto e padrão vazios.
+- Textos com caracteres repetidos.
+- Diferentes combinações de caracteres.
 
-A saída indica `OK` quando as duas versões retornam o mesmo resultado e `DIVERGENTE` quando os resultados são diferentes.
+Além dos casos definidos manualmente, são executados **1.000 testes aleatórios de equivalência** entre as versões.
 
-**Importante:** esses são testes iniciais de exemplos. Eles não substituem os testes automatizados com pelo menos 1.000 entradas aleatórias e casos de borda exigidos no projeto.
+## Experimentos de desempenho
 
-## Próximas etapas
+Os experimentos têm como objetivo comparar o comportamento dos algoritmos em diferentes cenários e tamanhos de entrada.
 
-- [x] Implementar as versões iniciais `v0` e `v1`.
-- [x] Documentar a análise de complexidade das versões `v0` e `v1`.
-- [ ] Implementar e analisar as versões `v2` a `v6`.
-- [ ] Criar testes automatizados de equivalência entre todas as versões, incluindo pelo menos 1.000 entradas aleatórias e casos de borda.
-- [ ] Adicionar contador de operações primitivas e conferir os resultados com as funções de contagem.
-- [ ] Medir o tempo de execução com pelo menos oito tamanhos de entrada e cinco repetições por tamanho, utilizando a mediana.
-- [ ] Gerar os gráficos de desempenho e a comparação entre tempo e função de contagem.
-- [ ] Finalizar o relatório em PDF e a apresentação.
+### Cenários utilizados
+
+- `favoravel_v2`: cenário elaborado para observar o comportamento da estratégia v2.
+- `favoravel_v3`: cenário elaborado para observar o comportamento da estratégia v3.
+- `correspondencia`: cenário com correspondências entre texto e padrão.
+
+### Tamanhos de entrada
+
+São utilizados oito tamanhos de texto:
+
+`1000`, `2000`, `4000`, `8000`, `16000`, `32000`, `64000` e `128000`.
+
+Cada experimento é executado cinco vezes, utilizando a mediana dos resultados para reduzir a influência de variações pontuais.
+
+### Métricas analisadas
+
+- **Comparações:** quantidade de comparações de caracteres contabilizadas durante a execução.
+- **Tempo de execução:** tempo medido por meio da função `clock()` da biblioteca padrão do C.
+
+Na versão KMP, a contagem também considera as comparações realizadas durante a construção da tabela de prefixos. Essa diferença deve ser considerada ao interpretar os resultados entre os algoritmos.
+
+## Resultados
+
+Os dados dos experimentos são armazenados no arquivo `resultados.csv`.
+
+O arquivo reúne os resultados das versões, tamanhos de entrada e cenários utilizados, permitindo comparar a quantidade de comparações e o tempo de execução.
+
+Os gráficos e análises complementares estão disponíveis nos arquivos de documentação do projeto.
+
+## Estrutura do projeto
+
+- `busca_padrao_nycolas.c`: implementação inicial das versões v0 e v1.
+- `busca_padrao_nycolas_integrado_v0_v6.c`: implementação integrada das versões v0 a v6, testes e experimentos.
+- `resultados.csv`: dados dos experimentos.
+- `README.md`: documentação geral do projeto.
 
 ## Repositório
 
-[https://github.com/v3sp1n3/busca-padrao-texto](https://github.com/v3sp1n3/busca-padrao-texto)
+[GitHub — busca-padrao-texto](https://github.com/v3sp1n3/busca-padrao-texto)
