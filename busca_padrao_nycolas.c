@@ -110,17 +110,79 @@ int ocorrencias_v3(char t[], int n, char p[], int m, long long *ops) {
     return total;
 }
 
+/* VERSAO 4 - Boyer-Moore-Horspool: compara da direita para a esquerda e
+   desloca a janela pela tabela do caractere alinhado ao fim do padrao. */
+int ocorrencias_v4(char t[], int n, char p[], int m, long long *ops) {
+    int total = 0;
+    int deslocamento[256];
+
+    if (m == 0) return n;
+    if (m > n) return 0;
+
+    for (int c = 0; c < 256; c++) deslocamento[c] = m;
+    for (int j = 0; j < m - 1; j++) {
+        deslocamento[(unsigned char)p[j]] = m - 1 - j;
+    }
+
+    for (int inicio = 0; inicio <= n - m;) {
+        int j = m - 1;
+        while (j >= 0) {
+            (*ops)++;
+            if (t[inicio + j] != p[j]) break;
+            j--;
+        }
+        if (j < 0) total++;
+        inicio += deslocamento[(unsigned char)t[inicio + m - 1]];
+    }
+
+    return total;
+}
+
+/* VERSAO 5 - Quick Search (Sunday): compara da esquerda para a direita e
+   usa o caractere imediatamente apos a janela para calcular o deslocamento. */
+int ocorrencias_v5(char t[], int n, char p[], int m, long long *ops) {
+    int total = 0;
+    int deslocamento[256];
+
+    if (m == 0) return n;
+    if (m > n) return 0;
+
+    for (int c = 0; c < 256; c++) deslocamento[c] = m + 1;
+    for (int j = 0; j < m; j++) {
+        deslocamento[(unsigned char)p[j]] = m - j;
+    }
+
+    for (int inicio = 0; inicio <= n - m;) {
+        int j = 0;
+        while (j < m) {
+            (*ops)++;
+            if (t[inicio + j] != p[j]) break;
+            j++;
+        }
+        if (j == m) total++;
+
+        if (inicio + m == n) break;
+        inicio += deslocamento[(unsigned char)t[inicio + m]];
+    }
+
+    return total;
+}
+
+int falhas_testes = 0;
+
 /* Testes de equivalencia das versoes. */
 void testar(char texto[], char padrao[]) {
     int n = (int)strlen(texto);
     int m = (int)strlen(padrao);
 
-    long long ops[NUM_VERSOES] = {0};
+    long long ops[6] = {0};
 
     int r0 = ocorrencias_v0(texto, n, padrao, m, &ops[0]);
     int r1 = ocorrencias_v1(texto, n, padrao, m, &ops[1]);
     int r2 = ocorrencias_v2(texto, n, padrao, m, &ops[2]);
     int r3 = ocorrencias_v3(texto, n, padrao, m, &ops[3]);
+    int r4 = ocorrencias_v4(texto, n, padrao, m, &ops[4]);
+    int r5 = ocorrencias_v5(texto, n, padrao, m, &ops[5]);
 
     printf("\nTexto: %s | Padrao: %s\n", texto, padrao);
     printf("Versao | Ocorrencias | Comparacoes\n");
@@ -128,12 +190,55 @@ void testar(char texto[], char padrao[]) {
     printf("v1     | %11d | %lld\n", r1, ops[1]);
     printf("v2     | %11d | %lld\n", r2, ops[2]);
     printf("v3     | %11d | %lld\n", r3, ops[3]);
+    printf("v4     | %11d | %lld\n", r4, ops[4]);
+    printf("v5     | %11d | %lld\n", r5, ops[5]);
 
-    if (r0 == r1 && r1 == r2 && r2 == r3) {
+    if (r0 == r1 && r1 == r2 && r2 == r3 && r3 == r4 && r4 == r5) {
         printf("Equivalencia: OK\n");
     } else {
         printf("Equivalencia: ERRO\n");
+        falhas_testes++;
     }
+}
+
+/* Compara todas as versoes em casos aleatorios reproduziveis. */
+void testar_aleatorios(void) {
+    const char alfabeto[] = "ABC";
+    char texto[128];
+    char padrao[64];
+    const int quantidade = 1000;
+    int falhas = 0;
+
+    srand(20261201u);
+    for (int caso = 0; caso < quantidade; caso++) {
+        int n = rand() % 128;
+        int m = rand() % 64;
+        long long ops[6] = {0};
+        int resultados[6];
+
+        for (int i = 0; i < n; i++) texto[i] = alfabeto[rand() % 3];
+        texto[n] = '\0';
+        for (int i = 0; i < m; i++) padrao[i] = alfabeto[rand() % 3];
+        padrao[m] = '\0';
+
+        resultados[0] = ocorrencias_v0(texto, n, padrao, m, &ops[0]);
+        resultados[1] = ocorrencias_v1(texto, n, padrao, m, &ops[1]);
+        resultados[2] = ocorrencias_v2(texto, n, padrao, m, &ops[2]);
+        resultados[3] = ocorrencias_v3(texto, n, padrao, m, &ops[3]);
+        resultados[4] = ocorrencias_v4(texto, n, padrao, m, &ops[4]);
+        resultados[5] = ocorrencias_v5(texto, n, padrao, m, &ops[5]);
+
+        for (int v = 1; v < 6; v++) {
+            if (resultados[v] != resultados[0]) {
+                falhas++;
+                break;
+            }
+        }
+    }
+
+    printf("\nTeste aleatorio (%d casos): %s\n", quantidade,
+           falhas == 0 ? "OK" : "ERRO");
+    if (falhas != 0) falhas_testes += falhas;
 }
 
 /* Calcula a mediana de cinco contagens. */
@@ -332,6 +437,17 @@ int main(void) {
     testar("AAAAA", "AAAAB");
     testar("ABC", "ABCD");
     testar("ABC", "");
+
+    testar("", "");
+    testar("A", "A");
+    testar("ABABABAB", "ABAB");
+    testar("BANANA", "ANA");
+    testar_aleatorios();
+
+    if (falhas_testes != 0) {
+        printf("\nFalhas de equivalencia: %d\n", falhas_testes);
+        return 1;
+    }
 
     executar_experimentos();
 
