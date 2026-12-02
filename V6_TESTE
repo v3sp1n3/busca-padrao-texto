@@ -1,0 +1,105 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+
+int ocorrencias_v6(char t[], int n, char p[], int m, long long *ops);
+
+/* v0 do enunciado (copia fiel), com contador de comparacoes. */
+int ocorrencias_v0(char t[], int n, char p[], int m, long long *ops) {
+    int total = 0;
+    for (int i = 0; i < n; i++) {
+        int iguais = 0;
+        for (int j = 0; j < m; j++) {
+            if (i + j < n && (++(*ops), t[i + j] == p[j])) iguais++;
+        }
+        if (iguais == m) total++;
+    }
+    return total;
+}
+
+static int falhas = 0;
+
+static void conferir(char t[], char p[], const char *rotulo) {
+    int n = (int)strlen(t), m = (int)strlen(p);
+    long long o0 = 0, o6 = 0;
+    int r0 = ocorrencias_v0(t, n, p, m, &o0);
+    int r6 = ocorrencias_v6(t, n, p, m, &o6);
+    if (r0 != r6) {
+        falhas++;
+        if (falhas <= 10)
+            printf("DIVERGENCIA [%s] t=\"%s\" p=\"%s\": v0=%d v6=%d\n",
+                   rotulo, t, p, r0, r6);
+    }
+}
+
+static double mediana(double v[], int k) {
+    for (int i = 0; i < k - 1; i++)
+        for (int j = i + 1; j < k; j++)
+            if (v[i] > v[j]) { double x = v[i]; v[i] = v[j]; v[j] = x; }
+    return v[k / 2];
+}
+
+int main(void) {
+    /* Casos de borda. */
+    conferir("ABABABA", "ABA", "exemplo");
+    conferir("AAAAAA", "AAA", "exemplo");
+    conferir("AAAAA", "AAAAB", "exemplo");
+    conferir("ABC", "ABCD", "exemplo");
+    conferir("ABC", "", "padrao vazio");
+    conferir("", "", "texto e padrao vazios");
+    conferir("", "A", "texto vazio");
+    conferir("A", "A", "m == n == 1");
+    conferir("A", "B", "m == n == 1, ausente");
+    conferir("AB", "AB", "m == n");
+    conferir("AB", "ABA", "m > n");
+    conferir("AAAA", "AA", "sobreposicao");
+    conferir("AAAAAAAAAA", "AAAAAAAAAAB", "padrao ausente");
+
+    /* 2000 entradas aleatorias, alfabeto pequeno para forcar repeticoes. */
+    srand(20261201u);
+    char t[400], p[40];
+    for (int it = 0; it < 2000; it++) {
+        int n = rand() % 300;
+        int m = rand() % 25;
+        int sigma = 1 + rand() % 3;
+        for (int i = 0; i < n; i++) t[i] = (char)('A' + rand() % sigma);
+        t[n] = '\0';
+        for (int j = 0; j < m; j++) p[j] = (char)('A' + rand() % sigma);
+        p[m] = '\0';
+        conferir(t, p, "aleatorio");
+    }
+    printf("Testes de equivalencia v6 x v0: %s (falhas: %d)\n",
+           falhas == 0 ? "OK" : "ERRO", falhas);
+
+    /* Tempo: pior caso da v0 do anexo (texto 'aaa..a', padrao 'aa..ab'). */
+    printf("\nn,m,versao,mediana_comparacoes,mediana_tempo_ms\n");
+    const int ns[] = {10000, 100000, 1000000};
+    const int ms[] = {5, 50, 1000};
+    for (int a = 0; a < 3; a++) {
+        for (int b = 0; b < 3; b++) {
+            int n = ns[a], m = ms[b];
+            char *tx = malloc((size_t)n + 1);
+            char *pa = malloc((size_t)m + 1);
+            memset(tx, 'a', (size_t)n); tx[n] = '\0';
+            memset(pa, 'a', (size_t)m); pa[m - 1] = 'b'; pa[m] = '\0';
+            for (int v = 0; v < 2; v++) {
+                if (v == 0 && (long long)n * m > 100000000LL) continue; /* v0 lenta */
+                double tempos[5]; long long ops_med = 0;
+                for (int r = 0; r < 5; r++) {
+                    long long ops = 0;
+                    clock_t i0 = clock();
+                    if (v == 0) ocorrencias_v0(tx, n, pa, m, &ops);
+                    else        ocorrencias_v6(tx, n, pa, m, &ops);
+                    clock_t i1 = clock();
+                    tempos[r] = 1000.0 * (double)(i1 - i0) / CLOCKS_PER_SEC;
+                    ops_med = ops;
+                }
+                printf("%d,%d,v%d,%lld,%.4f\n", n, m, v == 0 ? 0 : 6,
+                       ops_med, mediana(tempos, 5));
+            }
+            free(tx); free(pa);
+        }
+    }
+    return falhas != 0;
+}
